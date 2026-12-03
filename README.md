@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/d3d5bd16-3bbc-43e2-9eb5-93a373f433ee
-
 # Shënime Takimesh — Mission Brief
 
 ## 1. Mission Objective

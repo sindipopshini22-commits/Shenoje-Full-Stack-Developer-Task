@@ -251,13 +251,8 @@ The final gate passed:
 
 ## 12. Screen Recording
 
-A 2–3 minute walkthrough asset is the remaining presentation deliverable. The walkthrough should show:
+A complete 2-minute narrated walkthrough is included at:
 
-1. Starting the app and switching users.
-2. Searching owned notes.
-3. Opening and editing an owned note.
-4. Markdown write/preview behavior.
-5. Opening a shared read-only note.
-6. Moving a note to trash and restoring it.
-7. Confirming permanent deletion.
-8. Refreshing or navigating back with browser routes.
+- [`docs/shenime_walkthrough.mp4`](docs/shenime_walkthrough.mp4)
+
+The recording demonstrates user switching, title search, owned and shared note views, Markdown editing and preview, trash restore, permanent deletion confirmation, browser routing, and responsive behavior.

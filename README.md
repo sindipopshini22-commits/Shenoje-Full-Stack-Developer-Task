@@ -249,10 +249,4 @@ The final gate passed:
 - Live trash hide/restore round trip.
 - Live invalid JSON, invalid ID, validation, and unknown-route checks.
 
-## 12. Screen Recording
 
-A complete 2-minute narrated walkthrough is included at:
-
-- [`docs/shenime_walkthrough.mp4`](docs/shenime_walkthrough.mp4)
-
-The recording demonstrates user switching, title search, owned and shared note views, Markdown editing and preview, trash restore, permanent deletion confirmation, browser routing, and responsive behavior.

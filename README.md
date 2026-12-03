@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/d3d5bd16-3bbc-43e2-9eb5-93a373f433ee
+
 # Shënime Takimesh — Mission Brief
 
 ## 1. Mission Objective
@@ -248,5 +252,12 @@ The final gate passed:
 - Live user-matrix checks.
 - Live trash hide/restore round trip.
 - Live invalid JSON, invalid ID, validation, and unknown-route checks.
+
+- ## 12. Video Walkthrough
+- 
+
+https://github.com/user-attachments/assets/57fe75c2-27df-442c-b3e9-752951fddfc1
+
+
 
 

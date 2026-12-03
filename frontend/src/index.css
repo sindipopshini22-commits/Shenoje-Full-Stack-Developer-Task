@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens from design/mockup.html. Use them or replace them. */
+/* Design tokens from design/mockup.html. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #eef4ff;
@@ -8,4 +8,23 @@
   --color-brand-500: #3b6cf6;
   --color-brand-600: #2952e3;
   --color-brand-700: #2141c4;
+}
+
+@layer base { body { min-height: 100vh; background: #e2e8f0; } }
+
+@layer components {
+  .prose { line-height: 1.65; }
+  .prose > :first-child { margin-top: 0; }
+  .prose h1, .prose h2, .prose h3 { margin: 1rem 0 .5rem; font-weight: 600; }
+  .prose h1 { font-size: 1.25rem; } .prose h2 { font-size: 1.125rem; } .prose h3 { font-size: 1rem; }
+  .prose p { margin: .5rem 0; }
+  .prose ul { list-style: disc; margin: .5rem 0; padding-left: 1.25rem; }
+  .prose ol { list-style: decimal; margin: .5rem 0; padding-left: 1.25rem; }
+  .prose blockquote { margin: .75rem 0; border-left: 3px solid #cbd5e1; padding-left: .75rem; color: #475569; }
+  .prose code { border-radius: .25rem; background: #f1f5f9; padding: .1rem .25rem; font-family: ui-monospace, monospace; font-size: .875em; }
+  .prose pre { overflow-x: auto; border-radius: .5rem; background: #0f172a; color: white; padding: .75rem; }
+  .prose pre code { background: transparent; padding: 0; }
+  .prose table { width: 100%; margin: .75rem 0; border-collapse: collapse; }
+  .prose th, .prose td { border: 1px solid #cbd5e1; padding: .375rem .5rem; text-align: left; }
+  .prose a { color: #2952e3; text-decoration: underline; }
 }

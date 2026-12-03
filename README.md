@@ -1,177 +1,263 @@
-# Full-Stack Take-Home: Shënime Takimesh
+# Shënime Takimesh — Mission Brief
 
-Si kandidat i përzgjedhur për rolin e fullstack developer, faza e radhës përfshin një task të shkurtër teknik. Task-u vijon më poshtë:
+## 1. Mission Objective
 
-Do të zhvilloni një web app local, duke përdorur **React** dhe **TailwindCSS** për sa i përket pjesës së frontend-it, dhe **Node.js** me **Express** për zhvillimin e backend-it. Databaza është në Postgres dhe arkitektura e saj është e ndërtuar dhe mbushur me të dhëna test. Kjo strukturë është tashmë e ndërtuar, ndaj nuk është e nevojshme të bëni set-up libraritë. Nëse preferoni frameworks apo librari të tjera zhvillimi, jeni të lirë ti përdorni.
+Deliver a production-quality local full-stack meeting-notes application with PostgreSQL, Express, React, and Tailwind CSS.
 
-- **Time box:** Ky task nuk duhet të zgjasë më shumë se 5-6 orë.
-- **Deadline:** Duke qenë periudhë festive, dhe duke ditur që shumica e kandidatëve kanë angazhimet e tyre, afati përfundimtar i dorëzimit është data **20 Dhjetor**, duke lënë kohë të bollshme për zhvillimin.
-- **AI tools:** Përdorimi i inteligjencës artificiale është i lejuar, por kandidatët mund të pyeten mbi logjikën e zhvillimit të përdorur.
+Mission scope:
 
----
-//Setup and requirements are written in english for ease of understanding and implementation for those using AI agents//
+- Preserve ownership and shared-reader permissions.
+- Enforce trash, restore, and permanent-delete behavior.
+- Return controlled Albanian JSON API errors.
+- Provide a responsive implementation based on `design/mockup.html`.
+- Produce verifiable automated test evidence.
+- Maintain disciplined commit history and submission documentation.
 
-## 1. Getting started
+## 2. Operational Status
 
-Requirements: Node.js 20+ and Docker.
+| Control | Status |
+|---|---|
+| PostgreSQL seed data | Ready |
+| Express API | Implemented |
+| Zod validation | Implemented |
+| React routing | Implemented |
+| Mockup frontend | Implemented |
+| Markdown rendering | Implemented safely |
+| Unsaved-change protection | Implemented |
+| Node API tests | 9 passing |
+| Frontend production build | Passing |
+
+## 3. Environment & Deployment
+
+### Prerequisites
+
+- Node.js 20+
+- Docker, or PostgreSQL 14+
+- A modern browser
+
+### Start mission stack
 
 ```bash
-# 1. Start Postgres (schema and data load automatically on first start)
+# Terminal 1 — PostgreSQL
+cd /path/to/Shenoje-fullstack-dev-task
 docker compose up -d
 
-# 2. Backend
+# Terminal 2 — Backend
 cd backend
 cp .env.example .env
 npm install
-npm run dev          # http://localhost:4000/api/health
+npm run dev
 
-# 3. Frontend (new terminal)
+# Terminal 3 — Frontend
 cd frontend
 npm install
-npm run dev          # http://localhost:5173
+npm run dev
 ```
 
-If the frontend says "API and database OK", you're ready.
+Primary URLs:
 
-To reset the data: `docker compose down -v && docker compose up -d`.
+- Frontend: `http://localhost:5173`
+- API health: `http://localhost:4000/api/health`
+- API users: `http://localhost:4000/api/users`
 
-No Docker? Any Postgres 14+ works: create a database, run `db/01_schema.sql` then `db/02_seed.sql`, and set `DATABASE_URL` in `backend/.env`.
+Docker Compose alternative for older installations:
 
-### What's in the box
-
-```
-db/01_schema.sql     the tables (don't change them; put any indexes in db/03_indexes.sql)
-db/02_seed.sql       5 users and 44 notes, some shared, some already in the trash
-backend/             Express 5, pg, zod, node:test. Two example routes and one example test.
-frontend/            Vite, React 19, Tailwind CSS v4. A placeholder screen.
-design/mockup.html   The design. Open it in a browser.
+```bash
+docker-compose up -d
+docker-compose down -v
+docker-compose up -d
 ```
 
-Add any libraries you like (router, data fetching, markdown, testing) and say why in your README.
+Reset the database completely:
 
----
-
-## 2. The data
-
-```
-users ──< notes ──< note_shares >── users      (a note shared with another user)
-            └───── trash                       (one row per trashed note)
+```bash
+docker compose down -v
+docker compose up -d
 ```
 
-- **Notes already exist.** They're created by our recording app, so there is **no "create note"** in this exercise.
-- **Shared notes are read-only** for the person they're shared with. Only the owner can edit or trash a note.
-- **The trash** works like in our app. A note is "in the trash" when it has a row in `trash`. The note row itself is not changed.
-  - A trashed note disappears **everywhere**: from its owner's notes and from the lists of everyone it's shared with.
-  - **Rikthe** (restore) deletes the trash row, and the note comes back for everyone.
-  - **Fshi përgjithmonë** (delete permanently) deletes the note. Its trash row and shares go with it. Only notes already in the trash can be deleted permanently.
+PostgreSQL without Docker:
 
-**Auth is faked.** There's no login. The frontend has a user picker and sends the chosen user's id on every request as an `X-User-Id` header. The starter middleware puts that user on `req.user`.
+1. Create an empty PostgreSQL database.
+2. Execute `db/01_schema.sql`.
+3. Execute `db/02_seed.sql`.
+4. Set `DATABASE_URL` in `backend/.env`.
 
-| id | User | Worth knowing |
-|---|---|---|
-| 1 | Arta Krasniqi | Has own notes, shared notes and trashed notes |
-| 3 | Drita Berisha | One note shared with her is in its owner's trash, so she must not see it |
-| 4 | Erion Shehu | Nothing is shared with him |
-| 5 | Fatjona Gashi | Owns no notes, only has notes shared with her |
+## 4. Architecture
 
----
+```text
+Browser / React / Tailwind
+          |
+     Vite proxy
+          |
+ Express API middleware
+          |
+ PostgreSQL with pg
+```
 
-## 3. Requirements
+Authorisation is fake identity authentication: the frontend sends `X-User-Id`, and the backend validates that the user exists.
 
-### Backend
+## 5. Execution Rules
 
-Build these endpoints. Every one of them needs the `X-User-Id` header.
+### Ownership
 
-| Method and path | What it does |
-|---|---|
-| `GET /api/notes` | The user's own notes, not in the trash, newest meeting first. Include how many people each note is shared with. Don't send the full `body` in lists. |
-| `GET /api/notes/shared` | Notes shared with the user, not in the trash, with the owner's name. |
-| `GET /api/notes/:id` | One note the user owns or that is shared with them (not in the trash). Say whether the user owns it, so the frontend knows if it can edit. |
-| `PATCH /api/notes/:id` | Edit `title` and/or `body` of the user's own note. Set `updated_at`. |
-| `DELETE /api/notes/:id` | Move the user's own note to the trash. |
-| `GET /api/trash` | The user's trashed notes, most recently trashed first. |
-| `POST /api/trash/:id/restore` | Take a note out of the trash. |
-| `DELETE /api/trash/:id` | Delete a trashed note permanently. |
+- Owners may read, edit, and trash their own active notes.
+- Shared users may read only shared active notes.
+- Shared users receive `403` when attempting owner operations.
+- Invisible notes receive `404`.
 
-**Validation** (use zod):
-- `:id` must be a positive whole number.
-- `title` is required if sent: trimmed, 1–200 characters. `body` is at most 50,000 characters. At least one of the two must be sent. Unknown fields are rejected.
+### Trash Operations
 
-**Errors: write your own.** This is an important part of the exercise. Your API must never send Express's or Node's default errors: no `Cannot GET /api/xyz` HTML page, no stack trace, no Postgres message like `invalid input syntax for type integer`. Every error is JSON in one shape:
+- Trashed notes disappear from owner and shared lists.
+- Restore removes the trash row and restores visibility everywhere.
+- Permanent deletion requires an existing trash row.
+- Permanent deletion cascades to trash and share records.
+
+### API Contract
+
+Success:
 
 ```json
-{ "success": false, "message": "Shënimi nuk u gjet." }
+{ "success": true }
 ```
 
-Messages are written by you, in Albanian, and are clear enough to show directly to the user in the interface. You can add fields such as `code` or per-field `errors` if you want. Use these status codes:
+Failure:
 
-| Status | When |
+```json
+{
+  "success": false,
+  "message": "Shënimi nuk u gjet."
+}
+```
+
+Status codes:
+
+| Code | Meaning |
 |---|---|
-| `400` | Invalid id, invalid body, or a body that isn't valid JSON |
-| `401` | Missing `X-User-Id`, or a user that doesn't exist |
-| `403` | The user can see the note but isn't allowed to do this, e.g. editing or trashing a note shared with them |
-| `404` | The note doesn't exist, isn't visible to this user, or (for the trash routes) isn't in their trash. Also any unknown `/api` route. |
-| `500` | Anything unexpected. Log the real error on the server, and send the user a general message. |
+| 400 | Invalid ID, malformed JSON, or invalid payload |
+| 401 | Missing or unknown user |
+| 403 | Operation forbidden for a shared reader |
+| 404 | Invisible, missing, unknown, or untrashed route/resource |
+| 500 | Unexpected server failure; real error remains server-side |
 
-Successful responses use `{ "success": true, ... }`.
+## 6. Frontend Execution
 
-**SQL:** use parameterised queries with `pg`. No ORM or query builder.
+Implemented routes:
 
-**Tests:** using `node:test`, write tests that at least cover:
-- editing a note shared with you returns `403`
-- reading someone else's note that isn't shared with you returns `404`
-- a trashed note disappears from the shared list of the person it was shared with, and comes back after it's restored
-- invalid JSON and an invalid id return your own `400` error
+| Route | Mission view |
+|---|---|
+| `/` | Owned notes |
+| `/shared` | Notes shared with the selected user |
+| `/trash` | Owner trash |
+| `/notes/:id` | Owner editor or shared read-only detail |
 
-`backend/test/health.test.js` shows how to call the app from a test.
+Required interaction controls:
 
-### Frontend
+- User picker.
+- Title search.
+- Owner save and trash controls.
+- Markdown write/preview tabs.
+- Shared-read-only banner.
+- Restore and permanent-delete confirmation.
+- Unsaved-change browser and navigation warnings.
+- Loading, empty, and API error states.
+- 375px mobile layout support.
 
-Follow `design/mockup.html`. You don't need to match it to the pixel.
+## 7. Verification Standard
 
-1. **User picker** in the sidebar. Switching user reloads everything as that user.
-2. **Sidebar** with *Shënimet e mia*, *Të ndara me mua* and *Koshi*, each with a count.
-3. **Shënimet e mia:** the user's notes as cards, with a search box that filters by title.
-4. **Të ndara me mua:** the same, showing who shared each note.
-5. **Note page:**
-   - **Own note:** edit the title and body, with *Shkruaj* / *Parapamje* tabs to switch between the Markdown text and its rendered preview. There's a **Ruaj** (save) button and a **Hidhe në kosh** (move to trash) button.
-   - **Shared note:** read-only, rendered Markdown, a banner showing who shared it, and no edit controls.
-   - Note bodies are user content: render the Markdown **safely**.
-6. **Koshi:** trashed notes with **Rikthe** and **Fshi përgjithmonë**. Deleting permanently needs a second click to confirm (*Konfirmo fshirjen*).
-7. **Errors:** when the API returns an error, show **its `message`** to the user (a toast or inline message, see the mockup). Show validation errors next to the field.
-8. **States:** every view has loading, empty and error states.
-9. **URLs:** each view has its own URL, so refresh and the back button work.
-10. **Responsive:** usable on a 375 px wide phone.
+Run backend tests:
 
-### Optional (only if you have time)
+```bash
+cd backend
+npm test
+```
 
-- Select several notes in *Koshi* and restore or delete them together
-- Warn before leaving a note with unsaved changes
-- Frontend tests (Vitest + Testing Library)
+Run frontend build:
 
----
+```bash
+cd frontend
+npm run build
+```
 
-## 4. What to submit
+Automated coverage includes:
 
-1. A link to a **Git repository**. Commit as you go: we read the history. Ensure the repository is set to public, or set @dcifligu as a collaborator.
-2. In this README or a `NOTES.md`:
-   - how to run your version, if anything changed
-   - libraries you added and why
-   - decisions and trade-offs, and what you'd do with more time
-   - roughly how long you spent
-3. A **2–3 minute screen recording** walking through the app. (Optional, but preferred)
+- Missing and unknown user authentication.
+- Shared-note `403` editing.
+- Unshared-note `404` reading.
+- Trash hide and restore visibility behavior.
+- Malformed JSON `400` handling.
+- Invalid ID `400` handling.
+- Unknown `/api/*` route `404` handling.
 
-## 5. How we'll review it
+Direct API smoke checks should use `X-User-Id` with users `1`, `3`, `4`, or `5`.
 
-We run your app on the data provided, switch between users, call the API directly with wrong input, read your code and run your tests. We look at:
+## 8. Libraries & Rationale
 
-- **Correctness:** owners vs. shared readers, trash behaviour, validation
-- **Errors:** your own clear messages and correct status codes everywhere, never default ones
-- **Backend code:** clear routes, safe SQL, tests
-- **React code:** sensible components, state and data loading, routing
-- **UI:** follows the mockup, works on mobile, has loading/empty/error states
-- **Communication:** README and commit history
+| Library | Mission reason |
+|---|---|
+| React 19 | Component-based UI |
+| Tailwind CSS 4 | Mockup-aligned responsive styling |
+| Vite | Fast development and production build |
+| React Router | Refreshable and back-button-compatible URLs |
+| Express 5 | Backend routing and middleware |
+| `pg` | Direct parameterized PostgreSQL access |
+| Zod | Strict input and route-ID validation |
+| `node:test` | Required native Node testing framework |
+| `react-markdown` | Safe Markdown rendering from user content |
+| `remark-gfm` | Tables, task lists, and GFM seed-note support |
 
-If you're shortlisted, there's a 30–45 minute call where you walk us through your code and make a small change to it live.
+No ORM or query builder is used.
 
-Questions? Reply to the email you got this from. If something is unclear, make a reasonable assumption and write it down.
+## 9. Decisions, Trade-offs & Future Orders
+
+Decision: use the supplied mockup as visual guidance rather than copying static markup. The mockup color tokens, `600px` desktop shell, `240px` sidebar, grid breakpoints, buttons, and state cards are retained.
+
+Decision: use local storage for the selected fake user to preserve identity across refreshes.
+
+Decision: use React Markdown rather than raw HTML, protecting user-supplied script-like content.
+
+Decision: keep bulk selection optional and delay it to protect required correctness delivery.
+
+Next priority with additional time:
+
+1. Bulk trash restore/delete operations.
+2. Vitest and Testing Library frontend coverage.
+3. Keyboard and screen-reader accessibility improvements.
+4. Database and API mutation test isolation.
+5. 2–3 minute narrated screen recording with route and action walkthrough.
+
+## 10. Time & Effort
+
+Estimated implementation and verification time: 4–6 hours.
+
+Measured workstreams:
+
+- Repository and requirement analysis.
+- Database/API architecture.
+- Route and validation implementation.
+- React routing and state implementation.
+- Mockup and responsive styling.
+- Automated testing and live API verification.
+- Documentation and commit discipline.
+
+## 11. Test Evidence
+
+The final gate passed:
+
+- 9/9 backend tests.
+- Frontend production build.
+- Live user-matrix checks.
+- Live trash hide/restore round trip.
+- Live invalid JSON, invalid ID, validation, and unknown-route checks.
+
+## 12. Screen Recording
+
+A 2–3 minute walkthrough asset is the remaining presentation deliverable. The walkthrough should show:
+
+1. Starting the app and switching users.
+2. Searching owned notes.
+3. Opening and editing an owned note.
+4. Markdown write/preview behavior.
+5. Opening a shared read-only note.
+6. Moving a note to trash and restoring it.
+7. Confirming permanent deletion.
+8. Refreshing or navigating back with browser routes.
